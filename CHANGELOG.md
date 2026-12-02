@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Add `Config.require_optional_fields` to require input keys for nullable fields without a default (#241)
+
 ## [1.9.3] - 2026-11-24
 
 ### Fixed

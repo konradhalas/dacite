@@ -1,9 +1,9 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Optional, Union, List, NewType
 
 import pytest
 
-from dacite import from_dict, MissingValueError, WrongTypeError
+from dacite import Config, from_dict, MissingValueError, WrongTypeError
 
 
 def test_from_dict_with_missing_optional_value():
@@ -15,6 +15,22 @@ def test_from_dict_with_missing_optional_value():
     result = from_dict(X, {"i": 1})
 
     assert result == X(s=None, i=1)
+
+
+def test_from_dict_with_required_optional_field():
+    @dataclass
+    class X:
+        s: Optional[str]
+
+    config = Config()
+    config.require_optional_fields = True
+
+    assert from_dict(X, {"s": None}, config=config) == X(s=None)
+
+    with pytest.raises(MissingValueError) as exception_info:
+        from_dict(X, {}, config=config)
+
+    assert exception_info.value.field_path == "s"
 
 
 def test_from_dict_with_existing_optional_value():
@@ -116,6 +132,24 @@ def test_from_dict_with_optional_nested_data_class_and_missing_value():
     assert exception_info.value.field_path == "x.j"
 
 
+def test_from_dict_with_required_optional_field_in_nested_data_class():
+    @dataclass
+    class X:
+        s: Optional[str]
+
+    @dataclass
+    class Y:
+        x: Optional[X]
+
+    config = Config()
+    config.require_optional_fields = True
+
+    with pytest.raises(MissingValueError) as exception_info:
+        from_dict(Y, {"x": {}}, config=config)
+
+    assert exception_info.value.field_path == "x.s"
+
+
 def test_from_dict_with_null_as_optional_value_for_nested_data_class():
     @dataclass
     class X:
@@ -165,6 +199,16 @@ def test_from_dict_with_optional_field_and_default_value():
     result = from_dict(X, {})
 
     assert result == X(i=1)
+
+
+def test_from_dict_with_required_optional_fields_and_defaults():
+    @dataclass
+    class X:
+        i: Optional[int] = 1
+        s: Optional[str] = None
+        items: Optional[List[int]] = field(default_factory=lambda: [2])
+
+    assert from_dict(X, {}, config=Config(require_optional_fields=True)) == X(i=1, s=None, items=[2])
 
 
 def test_from_dict_with_optional_new_type():
