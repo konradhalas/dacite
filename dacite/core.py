@@ -75,6 +75,8 @@ def from_dict(data_class: Type[T], data: Data, config: Optional[Config] = None) 
                 raise WrongTypeError(field_path=field.name, field_type=field_type, value=value)
         else:
             has_default = field.default is not MISSING or field.default_factory is not MISSING  # type: ignore
+            if config.require_optional_fields and field.init and not has_default:
+                raise MissingValueError(field.name)
             if not field.init and has_default:
                 # the dataclass `__init__` (and `__post_init__`) already set this value; do not overwrite it
                 continue

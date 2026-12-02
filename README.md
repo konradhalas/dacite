@@ -112,6 +112,7 @@ Configuration is a (data) class with following fields:
 - `strict`
 - `strict_unions_match`
 - `convert_key`
+- `require_optional_fields`
 
 The examples below show all features of `from_dict` function and usage
 of all `Config` parameters.
@@ -167,6 +168,12 @@ result = from_dict(data_class=A, data=data)
 
 assert result == A(x='test', y=None)
 ```
+
+To require a key for an `Optional` constructor field, pass
+`Config(require_optional_fields=True)`. In the example above, omitting
+`y` then raises `MissingValueError`, while `{"x": "test", "y": None}`
+is still accepted. A field with a default value or a default factory can
+still be omitted.
 
 ### Unions
 
