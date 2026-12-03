@@ -100,7 +100,8 @@ def from_dict(data_class: Type[T], data: Data, config: Optional[Config] = None) 
 def _build_value(type_: Type, data: Any, config: Config) -> Any:
     if is_init_var(type_):
         type_ = extract_init_var(type_)
-    if type_ in config.type_hooks:
+    has_type_hook = type_ in config.type_hooks
+    if has_type_hook:
         data = config.type_hooks[type_](data)
     if is_optional(type_) and data is None:
         return data
@@ -114,7 +115,7 @@ def _build_value(type_: Type, data: Any, config: Config) -> Any:
         if is_subclass(type_, cast_type):
             if is_generic_collection(type_):
                 data = extract_origin_collection(type_)(data)
-            else:
+            elif not (has_type_hook and isinstance(data, tuple) and type(data) is type_):
                 data = type_(data)
             break
     return data
