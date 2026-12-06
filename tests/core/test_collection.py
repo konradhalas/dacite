@@ -1,5 +1,5 @@
 from dataclasses import dataclass
-from typing import List, Set, Union, Dict, Collection, Tuple, Sequence
+from typing import List, Set, Union, Dict, Collection, Tuple, Sequence, Optional, Any
 
 import pytest
 
@@ -309,3 +309,36 @@ def test_from_dict_with_sequence_and_empty_tuple():
     result = from_dict(X, {"s": ()})
 
     assert result == X(s=())
+
+
+@pytest.mark.parametrize("item_type", [Optional[str], Any])
+@pytest.mark.parametrize("value", [(1,), ["1"]])
+def test_from_dict_does_not_fill_missing_tuple_elements(item_type, value):
+    @dataclass
+    class X:
+        t: Tuple[int, item_type]
+
+    with pytest.raises(WrongTypeError) as exception_info:
+        from_dict(X, {"t": value}, Config(cast=[int, tuple]))
+
+    assert exception_info.value.field_path == "t"
+    assert exception_info.value.field_type == Tuple[int, item_type]
+
+
+def test_from_dict_preserves_short_tuple_without_type_checking():
+    @dataclass
+    class X:
+        t: Tuple[int, Optional[str]]
+
+    result = from_dict(X, {"t": ["1"]}, Config(check_types=False, cast=[int, tuple]))
+
+    assert result == X(t=(1,))
+
+
+@pytest.mark.parametrize("item_type", [Optional[str], Any])
+def test_from_dict_preserves_explicit_none_in_tuple(item_type):
+    @dataclass
+    class X:
+        t: Tuple[int, item_type]
+
+    assert from_dict(X, {"t": (1, None)}) == X(t=(1, None))
