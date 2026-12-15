@@ -137,6 +137,12 @@ def is_generic_dataclass(type_: Type) -> bool:
 
 
 def is_instance(value: Any, type_: Type) -> bool:
+    # bool is a subclass of int, but a boolean is not an int/float/complex
+    # for type-checking purposes.
+    if isinstance(value, bool) and type_ in [int, float, complex]:
+        return False
+    if is_union(type_):
+        return any(is_instance(value, t) for t in extract_generic(type_))
     try:
         # As described in PEP 484 - section: "The numeric tower"
         if (type_ in [float, complex] and isinstance(value, (int, float))) or isinstance(value, type_):
@@ -145,8 +151,6 @@ def is_instance(value: Any, type_: Type) -> bool:
         pass
     if type_ == Any:
         return True
-    if is_union(type_):
-        return any(is_instance(value, t) for t in extract_generic(type_))
     if is_generic_collection(type_):
         origin = extract_origin_collection(type_)
         if not isinstance(value, origin):
