@@ -183,6 +183,16 @@ def test_is_instance_with_built_in_type_and_not_matching_value_type():
     assert not is_instance("test", int)
 
 
+def test_is_instance_bool_is_not_int():
+    assert is_instance(True, bool)
+    assert not is_instance(True, int)
+    assert not is_instance(True, float)
+    assert not is_instance(1, bool)
+    assert is_instance(1, float)
+    assert not is_instance(True, Optional[int])
+    assert is_instance(True, Optional[bool])
+
+
 def test_is_instance_with_union_and_matching_value_type():
     assert is_instance(1, Union[int, float])
 
