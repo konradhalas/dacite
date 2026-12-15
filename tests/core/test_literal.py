@@ -47,6 +47,35 @@ def test_from_dict_with_optional_literal_and_none():
 
 
 @literal_support
+@pytest.mark.parametrize("value", [1, 1.0])
+def test_from_dict_rejects_numbers_for_boolean_literal(value):
+    from typing import Literal
+
+    @dataclass
+    class Settings:
+        enabled: Literal[True]
+
+    assert from_dict(Settings, {"enabled": True}) == Settings(enabled=True)
+
+    with pytest.raises(WrongTypeError, match="enabled"):
+        from_dict(Settings, {"enabled": value})
+
+
+@literal_support
+def test_from_dict_rejects_boolean_for_integer_literal():
+    from typing import Literal
+
+    @dataclass
+    class Settings:
+        level: Literal[0]
+
+    assert from_dict(Settings, {"level": 0}) == Settings(level=0)
+
+    with pytest.raises(WrongTypeError, match="level"):
+        from_dict(Settings, {"level": False})
+
+
+@literal_support
 def test_from_dict_with_optional_literal_and_not_none():
     from typing import Literal
 
