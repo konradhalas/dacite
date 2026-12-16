@@ -309,3 +309,18 @@ def test_from_dict_with_sequence_and_empty_tuple():
     result = from_dict(X, {"s": ()})
 
     assert result == X(s=())
+
+
+def test_from_dict_with_dict_for_list_field():
+    @dataclass
+    class Y:
+        name: str
+
+    @dataclass
+    class X:
+        xs: List[Y]
+
+    with pytest.raises(WrongTypeError) as excinfo:
+        from_dict(X, {"xs": {"name": "foo"}})
+
+    assert excinfo.value.field_path == "xs"
