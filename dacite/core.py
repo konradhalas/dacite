@@ -153,6 +153,10 @@ def _build_value_for_collection(collection: Type, data: Any, config: Config) -> 
     if isinstance(data, Mapping) and is_subclass(collection, Mapping):
         item_type = extract_generic(collection, defaults=(Any, Any))[1]
         return data_type((key, _build_value(type_=item_type, data=value, config=config)) for key, value in data.items())
+    elif isinstance(data, Mapping):
+        # A mapping can not be converted into a non-mapping collection.
+        # Leave it as is, so the caller can report a WrongTypeError (#289).
+        return data
     elif is_subclass(collection, tuple):
         if not data:
             return data_type()
