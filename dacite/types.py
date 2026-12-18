@@ -1,5 +1,5 @@
 from dataclasses import InitVar, is_dataclass
-from typing import Type, Any, Optional, Union, Collection, TypeVar, Mapping, Tuple, cast as typing_cast
+from typing import Type, Any, Optional, Union, Collection, TypeVar, Mapping, Tuple, Final, cast as typing_cast
 
 try:
     from typing import get_origin  # type: ignore
@@ -90,6 +90,19 @@ def extract_init_var(type_: Type) -> Union[Type, Any]:
 
 
 @cache
+def is_final(type_: Type) -> bool:
+    return type_ is Final or get_origin(type_) is Final
+
+
+@cache
+def extract_final(type_: Type) -> Union[Type, Any]:
+    args = getattr(type_, "__args__", None)
+    if args:
+        return args[0]
+    return Any
+
+
+@cache
 def is_generic_collection(type_: Type) -> bool:
     if not is_generic(type_):
         return False
@@ -175,6 +188,8 @@ def is_instance(value: Any, type_: Type) -> bool:
         return value in extract_generic(type_)
     if is_init_var(type_):
         return is_instance(value, extract_init_var(type_))
+    if is_final(type_):
+        return is_instance(value, extract_final(type_))
     if is_type_generic(type_):
         return is_subclass(value, extract_generic(type_)[0])
     if is_generic_dataclass(type_):
