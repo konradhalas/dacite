@@ -30,6 +30,8 @@ from dacite.types import (
     extract_origin_collection,
     is_init_var,
     extract_init_var,
+    is_final,
+    extract_final,
     is_subclass,
 )
 
@@ -63,6 +65,8 @@ def from_dict(data_class: Type[T], data: Data, config: Optional[Config] = None) 
 
     for field in data_class_fields:
         field_type = data_class_hints[field.name]
+        if is_final(field_type):
+            field_type = extract_final(field_type)
         key = config.convert_key(field.name)
 
         if key in data:
@@ -100,6 +104,8 @@ def from_dict(data_class: Type[T], data: Data, config: Optional[Config] = None) 
 def _build_value(type_: Type, data: Any, config: Config) -> Any:
     if is_init_var(type_):
         type_ = extract_init_var(type_)
+    if is_final(type_):
+        type_ = extract_final(type_)
     if type_ in config.type_hooks:
         data = config.type_hooks[type_](data)
     if is_optional(type_) and data is None:
