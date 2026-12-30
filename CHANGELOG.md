@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Make `clear_cache` and `set_cache_size` affect already-decorated functions (#262)
+
 ## [1.9.3] - 2026-11-24
 
 ### Fixed

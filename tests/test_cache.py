@@ -1,6 +1,6 @@
 from unittest.mock import Mock, call
 
-from dacite.cache import set_cache_size, get_cache_size, cache
+from dacite.cache import clear_cache, set_cache_size, get_cache_size, cache
 
 
 def test_cache_size():
@@ -27,3 +27,30 @@ def test_cache_from_function():
     cache(function)()
 
     function.assert_called_once()
+
+
+def test_clear_cache_and_set_cache_size_affect_decorated_functions():
+    calls = []
+
+    @cache
+    def function(value):
+        calls.append(value)
+        return value
+
+    try:
+        set_cache_size(2048)
+        assert function(1) == 1
+        assert function(1) == 1
+        assert calls == [1]
+        assert function.cache_info().currsize == 1
+
+        clear_cache()
+        assert function.cache_info().currsize == 0
+        assert function(1) == 1
+        assert calls == [1, 1]
+
+        set_cache_size(5)
+        assert function.cache_info().maxsize == 5
+    finally:
+        set_cache_size(2048)
+        clear_cache()
